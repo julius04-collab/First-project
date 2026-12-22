@@ -136,8 +136,9 @@ def guy_state(t):
     st.setdefault("grass", "mouth")
     if st.get("grass") is None: st.pop("grass")
     st["blink"] = st.get("eyes") not in ("closed", "dot", "heart") and (t % 3.7) < 0.1
-    if walking("G", t):
-        sw_ = math.sin(t * 22); st.update(walk=t * 22, handL=(-90 * sw_, 60), handR=(90 * sw_, 60))
+    if walking("G", t) or st.get("run"):
+        sw_ = math.sin(t * 22); st.update(walk=t * 22, handR=(90 * sw_, 60))
+        if not st.get("held"): st.update(handL=(-90 * sw_, 60))
     st["amp"] = amp("G", t) if not st.get("mute") else 0
     return st
 def soph_state(t):
