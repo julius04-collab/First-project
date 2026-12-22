@@ -114,7 +114,23 @@ def drumroll(a, b, g=0.06):
         t2 = env_t(0.04); P_(a + j * 0.04, rng.standard_normal(len(t2)) * np.exp(-t2 * 60), g * (0.5 + 0.5 * (j * 0.04) / (b - a))); j += 1
 def gasp(at_, g=0.2):
     t2 = env_t(0.4); P_(at_, np.convolve(rng.standard_normal(len(t2)), np.ones(30) / 30, 'same') * np.sin(np.pi * t2 / 0.4), g * 3)
-FX = dict(whoosh=whoosh, pop=pop, ding=ding, tick=tick, scratch=scratch, thud=thud, steps=steps, chime=chime, typing=typing, notif=notif,
+def beeps(a, b, g=0.08, f=1900):
+    j = 0
+    while a + j * 0.25 < b:
+        if j % 4 != 3:
+            t2 = env_t(0.12); P_(a + j * 0.25, np.sign(np.sin(2 * np.pi * f * t2)) * np.minimum(1, t2 * 400) * np.minimum(1, (0.12 - t2) * 400), g)
+        j += 1
+def ring(a, b, g=0.07):
+    j = 0
+    while a + j * 1.2 < b:
+        for k in range(8):
+            t2 = env_t(0.06); P_(a + j * 1.2 + k * 0.07, np.sin(2 * np.pi * (1400 if k % 2 else 1750) * t2) * np.exp(-t2 * 20), g)
+        j += 1
+def buzz(a, b, g=0.15):
+    t2 = env_t(b - a); P_(a, np.sign(np.sin(2 * np.pi * 110 * t2)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 4 * t2))) * np.minimum(1, t2 * 20), g)
+def calc(a, n=6, g=0.07):
+    for j in range(n): tick(a + j * 0.13, g, 2600 + 200 * (j % 3))
+FX = dict(beeps=beeps, ring=ring, buzz=buzz, calc=calc, whoosh=whoosh, pop=pop, ding=ding, tick=tick, scratch=scratch, thud=thud, steps=steps, chime=chime, typing=typing, notif=notif,
           crunch=crunch, gulp=gulp, poof=poof, freeze=freeze, crickets=crickets, boing=boing, sad_trombone=sad_trombone, drumroll=drumroll, gasp=gasp)
 mus = np.zeros(N)
 for (name, a, b, g) in R.MUSIC():

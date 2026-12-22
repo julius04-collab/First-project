@@ -390,6 +390,7 @@ def chunks():
     return out
 CAPS = chunks()
 CAP_Y = 1460
+NAMES = {"H": "SOPHIA", "G": "DANIEL", "R": "RECORDING"}
 ANGRY = set()
 def hl(i):
     o = LINES[i][2] if len(LINES[i]) > 2 else {}
@@ -417,7 +418,7 @@ def draw_caption(cv, t):
                     cv.drawString(w, x, 0, f, P(C("000000"), stroke=18)); cv.drawString(w, x, 0, f, P(C("ffd21f") if st == "y" else C("ffffff")))
                 x += ww + gap
             cv.restore()
-            chip(cv, 540, CAP_Y - 128, {"H": "SOPHIA", "G": "DANIEL"}[who], a=0.95, col="ffd23f" if who == "H" else "ffffff", fg="1a1a1a", size=30)
+            chip(cv, 540, CAP_Y - 128, NAMES.get(who, who), a=0.95, col="ffd23f" if who == "H" else "ffffff", fg="1a1a1a", size=30)
             return
 
 TOP = ["", ""]
@@ -437,6 +438,14 @@ def OVERLAY(cv, t): pass                 # screen space, under captions
 def OVERLAY_TOP(cv, t): pass             # screen space, above captions
 BLACK = TOTAL - 0.3
 
+def draw_p(cv, t, st, x, k):
+    if st.get("hidden"): return
+    if st.get("rot"):
+        ang, px, py = st["rot"]; hip = MV.SEAT - 18 - 200 * st.get("rise", 0)
+        cv.save(); cv.translate(px, py); cv.rotate(ang); cv.translate(-x, -hip); MV.draw_person(cv, t, st, x, k); cv.restore()
+    else:
+        MV.draw_person(cv, t, st, x, k)
+
 def render_frame(cv, t):
     z, wx, wy = camera(t)
     wy = min(wy, H - H / 2 / z); wx = min(max(wx, W / 2 / z), W - W / 2 / z)
@@ -446,11 +455,12 @@ def render_frame(cv, t):
     us = guy_state(t); gs = soph_state(t); gx = pos("G", t)[0]; hx = pos("H", t)[0]
     WORLD_BACK(cv, t, us, gs)
     people = [("H", gs, hx, "girl"), ("G", us, gx, "guy")]
-    seated = [p for p in people if p[1]["rise"] < 0.5]; standing = [p for p in people if p[1]["rise"] >= 0.5]
-    for (_, st, x, k) in seated: MV.draw_person(cv, t, st, x, k)
+    seated = [p for p in people if (p[1]["rise"] < 0.5 or p[1].get("layer") == "back") and p[1].get("layer") != "front"]
+    standing = [p for p in people if p not in seated]
+    for (_, st, x, k) in seated: draw_p(cv, t, st, x, k)
     WORLD_FRONT(cv, t, us, gs)
     couch_front(cv)
-    for (_, st, x, k) in standing: MV.draw_person(cv, t, st, x, k)
+    for (_, st, x, k) in standing: draw_p(cv, t, st, x, k)
     WORLD_TOP(cv, t, us, gs)
     cv.restore()
     cv.drawRect(skia.Rect(0, 0, W, H), P(0, shader=rad(540, 960, 1300, [C("000000", 0), C("201a30", 0.25)], [0.6, 1])))

@@ -4,7 +4,7 @@ D = os.path.abspath(sys.argv[1]); ROOT = os.path.dirname(D)
 sys.path.insert(0, D); import lines
 k = Kokoro(ROOT + "/tts/kokoro.onnx", ROOT + "/tts/voices.bin")
 SR, FPS = 24000, 30
-V = {"G": "am_michael", "H": "af_bella"}
+V = {"G": "am_michael", "H": "af_bella", "R": "am_fenrir", "M": "am_puck"}
 def band(a, lo, hi):
     F = np.fft.rfft(a); f = np.fft.rfftfreq(len(a), 1 / SR); F[(f < lo) | (f > hi)] = 0
     return np.fft.irfft(F, len(a)).astype(np.float32)
@@ -21,6 +21,10 @@ for i, row in enumerate(lines.L):
         q = 1.07; a = np.interp(np.arange(0, len(a), q), np.arange(len(a)), a).astype(np.float32) * 1.05
     elif fx == "deep":
         q = 0.93; a = np.interp(np.arange(0, len(a), q), np.arange(len(a)), a).astype(np.float32)
+    elif fx == "mega":
+        a = band(a, 300, 3600) * 2.2; a = np.tanh(a * 2.0) / 1.6
+    elif fx == "sleepy":
+        q = 0.94; a = np.interp(np.arange(0, len(a), q), np.arange(len(a)), a).astype(np.float32) * 0.85
     elif fx == "muffled":
         a = band(a, 80, 900) * 1.5
     a = a * o.get("gain", 1.0)
